@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: gestao-credito-test
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration
+      - org.springframework.cloud.circuitbreaker.resilience4j.Resilience4JAutoConfiguration
+  main:
+    allow-bean-definition-overriding: true
+  task:
+    scheduling:
+      enabled: false
+  cloud:
+    circuitbreaker:
+      resilience4j:
+        enabled: false
+      enabled: false
+    enabled: false
+
+spring.data.redis.enabled: false
+
+resilience4j:
+  circuitbreaker:
+    enabled: false
+    configs:
+      default:
+        enabled: false
+    instances:
+      notificacaoService:
+        enabled: false
+  retry:
+    enabled: false
+    configs:
+      default:
+        enabled: false
+    instances:
+      notificacaoService:
+        enabled: false
+  bulkhead:
+    enabled: false
+  thread-pool-bulkhead:
+    enabled: false
+  ratelimiter:
+    enabled: false
+  timelimiter:
+    enabled: false
+  metrics:
+    enabled: false
+  micrometer:
+    enabled: false
+
+management:
+  endpoints:
+    enabled-by-default: false
+  endpoint:
+    health:
+      enabled: false
+  health:
+    defaults:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.example.gestao_credito: DEBUG
+    org.springframework.test: INFO
+    io.github.resilience4j: DEBUG

@@ -1,0 +1,79 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATA_MONGODB_HOST=mongodb
+      - SPRING_DATA_MONGODB_PORT=27017
+      - SPRING_DATA_MONGODB_DATABASE=gestao-credito
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=guest
+      - SPRING_RABBITMQ_PASSWORD=guest
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - NOTIFICACAO_SERVICO_URL=http://wiremock:8080/api/notificacoes
+    depends_on:
+      - mongodb
+      - rabbitmq
+      - redis
+      - wiremock
+    networks:
+      - gestao-credito-network
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - gestao-credito-network
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - gestao-credito-network
+    restart: unless-stopped
+
+  wiremock:
+    image: wiremock/wiremock:2.35.0
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./wiremock:/home/wiremock
+    networks:
+      - gestao-credito-network
+    restart: unless-stopped
+    command: ["--verbose"]
+    
+  redis:
+    image: redis:7.0-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - gestao-credito-network
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+
+networks:
+  gestao-credito-network:
+    driver: bridge
+
+volumes:
+  mongodb-data:
+  rabbitmq-data:
+  redis-data:

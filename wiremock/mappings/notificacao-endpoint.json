@@ -1,0 +1,97 @@
+{
+  "mappings": [
+    {
+      "name": "Notification Success",
+      "request": {
+        "method": "POST",
+        "url": "/api/notificacoes",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": "$.transacaoId"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "status": "SUCESSO",
+          "mensagem": "Notificação processada com sucesso",
+          "timestamp": "{{now}}"
+        },
+        "transformers": ["response-template"]
+      },
+      "priority": 3
+    },
+    {
+      "name": "Notification Server Error",
+      "request": {
+        "method": "POST",
+        "url": "/api/notificacoes",
+        "headers": {
+          "x-scenario-test": {
+            "equalTo": "server-error"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "status": "ERRO",
+          "mensagem": "Erro interno no processamento da notificação (server-error)",
+          "timestamp": "{{now}}"
+        },
+        "transformers": ["response-template"]
+      },
+      "priority": 1
+    },
+    {
+      "name": "Notification Random Failure",
+      "request": {
+        "method": "POST",
+        "url": "/api/notificacoes"
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "status": "ERRO",
+          "mensagem": "Erro interno no processamento da notificação",
+          "timestamp": "{{now}}"
+        },
+        "transformers": ["response-template"]
+      },
+      "priority": 2,
+      "scenarioName": "notification-scenario",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "Failed"
+    },
+    {
+      "name": "Notification Timeout",
+      "request": {
+        "method": "POST",
+        "url": "/api/notificacoes/timeout"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "status": "SUCESSO",
+          "mensagem": "Notificação processada com sucesso após delay",
+          "timestamp": "{{now}}"
+        },
+        "transformers": ["response-template"],
+        "fixedDelayMilliseconds": 10000
+      }
+    }
+  ]
+}
